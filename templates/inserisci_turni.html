@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}Inserisci Turni{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <div class="flex items-center justify-between">
+        <h1 class="text-3xl font-bold text-gray-800">
+            <i class="fas fa-plus-circle text-blue-600"></i>
+            Inserisci Turni Settimanali
+        </h1>
+        
+        <a href="{{ url_for('dashboard.dashboard', data=lunedi) }}" 
+           class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition">
+            <i class="fas fa-arrow-left"></i> Torna a Dashboard
+        </a>
+    </div>
+    
+    <div class="bg-white rounded-xl shadow-lg p-6">
+        <form method="POST" action="{{ url_for('turni.inserisci_turni') }}">
+            <input type="hidden" name="lunedi" value="{{ lunedi }}">
+            
+            <div class="mb-6">
+                <h3 class="text-lg font-semibold text-gray-700">
+                    Settimana: {{ lunedi|format_date }} - {{ giorni[-1]|format_date }}
+                </h3>
+            </div>
+            
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700">Dipendente</th>
+                            {% for giorno in giorni %}
+                            <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700 min-w-[120px]">
+                               <!-- //mod// {{ giorno.strftime('%A') }}<br>
+                                <span class="text-xs font-normal text-gray-500">{{ giorno|format_date }}</span>
+                                -->
+                                <div>{% if giorno.weekday() == 0 %}Lunedì{% elif giorno.weekday() == 1 %}Martedì{% elif giorno.weekday() == 2 %}Mercoledì{% elif giorno.weekday() == 3 %}Giovedì{% elif giorno.weekday() == 4 %}Venerdì{% elif giorno.weekday() == 5 %}Sabato{% else %}Domenica{% endif %}</div>
+                                <div class="text-xs text-gray-500 font-normal">{{ giorno|format_date }}</div>
+                            </th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-200">
+                        {% for dip in dipendenti %}
+                        <tr>
+                            <td class="px-4 py-3 font-semibold text-gray-900">
+                                {{ dip.nome }} {{ dip.cognome }}
+                                <span class="text-xs text-gray-500 block">{{ dip.ruolo_lavoro }}</span>
+                            </td>
+                            
+                            {% for giorno in giorni %}
+                            {% set giorno_offset = loop.index0 %}
+                            <td class="px-2 py-3">
+                                <div class="space-y-2">
+                                    {% for fascia in fasce %}
+                                    <label class="flex items-center text-sm">
+                                        <input type="checkbox" 
+                                               name="turno[{{ dip.id_dipendente }}][{{ giorno_offset }}][{{ fascia }}]"
+                                               value="1"
+                                               class="mr-2 rounded">
+                                        <span>{{ fascia }}</span>
+                                    </label>
+                                    {% endfor %}
+                                </div>
+                            </td>
+                            {% endfor %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="mt-6 flex justify-end space-x-3">
+                <a href="{{ url_for('dashboard.dashboard') }}" 
+                   class="px-6 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition">
+                    Annulla
+                </a>
+                <button type="submit" 
+                        class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">
+                    <i class="fas fa-save"></i> Salva Turni
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

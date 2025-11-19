@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}Bacheca Avvisi{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <div class="flex items-center justify-between">
+        <h1 class="text-3xl font-bold text-gray-800">
+            <i class="fas fa-bullhorn text-blue-600"></i> Bacheca Avvisi
+        </h1>
+        {% if is_admin %}
+        <a href="{{ url_for('avvisi.inserisci_avviso') }}" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+            <i class="fas fa-plus"></i> Nuovo Avviso
+        </a>
+        {% endif %}
+    </div>
+    
+    {% if avvisi %}
+    <div class="space-y-4">
+        {% for avviso in avvisi %}
+        <div class="bg-white rounded-xl shadow-lg border-l-4 {% if avviso.priorita == 'urgente' %}border-red-500{% elif avviso.priorita == 'alta' %}border-orange-500{% elif avviso.priorita == 'normale' %}border-blue-500{% else %}border-gray-500{% endif %} p-6">
+            <div class="flex items-start justify-between">
+                <div class="flex-1">
+                    <div class="flex items-center space-x-3 mb-2">
+                        <h3 class="text-xl font-bold text-gray-900">{{ avviso.titolo }}</h3>
+                        <span class="px-3 py-1 rounded text-xs font-semibold {{ avviso.priorita|classe_priorita }}">
+                            {{ avviso.priorita|upper }}
+                        </span>
+                    </div>
+                    <p class="text-gray-700 whitespace-pre-line">{{ avviso.messaggio }}</p>
+                    <p class="text-sm text-gray-500 mt-3">
+                        <i class="fas fa-calendar"></i> {{ avviso.data_pubblicazione.strftime('%d/%m/%Y %H:%M') }}
+                    </p>
+                </div>
+                
+                {% if is_admin %}
+                <form method="POST" action="{{ url_for('avvisi.elimina_avviso', id_avviso=avviso.id_avviso) }}" class="ml-4">
+                    <button type="submit" onclick="return confirm('Confermi eliminazione?')" 
+                            class="px-3 py-1 bg-red-100 text-red-700 rounded hover:bg-red-200 text-sm">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="bg-white rounded-xl shadow p-12 text-center">
+        <i class="fas fa-inbox text-gray-300 text-6xl mb-4"></i>
+        <p class="text-gray-500 text-lg">Nessun avviso pubblicato</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

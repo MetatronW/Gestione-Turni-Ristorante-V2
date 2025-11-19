@@ -1,0 +1,175 @@
+/* Stili per la pagina ferie/disponibilità */
+
+/* Alert ferie in scadenza */
+.alert-ferie {
+    background-color: #fef3c7;
+    border-left: 4px solid #eab308;
+    padding: 1rem;
+    border-radius: 0.375rem;
+}
+
+.alert-ferie-icon {
+    color: #eab308;
+    margin-top: 0.25rem;
+    margin-right: 0.75rem;
+}
+
+.alert-ferie-title {
+    font-weight: 600;
+    color: #92400e;
+}
+
+.alert-ferie-text {
+    font-size: 0.875rem;
+    color: #78350f;
+    margin-top: 0.25rem;
+}
+
+.alert-ferie-list {
+    margin-top: 0.5rem;
+    list-style: none;
+}
+
+.alert-ferie-list li {
+    font-size: 0.875rem;
+    color: #78350f;
+    margin-bottom: 0.25rem;
+}
+
+/* Card richiesta */
+.richiesta-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem;
+    border: 1px solid;
+    border-radius: 0.5rem;
+}
+
+.richiesta-card.pending {
+    background-color: #fef3c7;
+    border-color: #fcd34d;
+}
+
+.richiesta-card.approved {
+    background-color: #dcfce7;
+    border-color: #86efac;
+}
+
+/* Badge tipo richiesta */
+.badge-tipo {
+    padding: 0.25rem 0.5rem;
+    background-color: #dbeafe;
+    color: #1e40af;
+    border-radius: 0.25rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+/* Badge stato */
+.badge-stato {
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.375rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.badge-stato.approved {
+    background-color: #16a34a;
+    color: white;
+}
+
+.badge-stato.pending {
+    background-color: #ca8a04;
+    color: white;
+}
+
+/* Tabella disponibilità */
+.disponibilita-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.disponibilita-table thead {
+    background-color: #f9fafb;
+}
+
+.disponibilita-table th {
+    padding: 0.75rem 1rem;
+    text-align: left;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #374151;
+}
+
+.disponibilita-table td {
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.disponibilita-table tbody tr:hover {
+    background-color: #f9fafb;
+}
+
+/* Pulsanti azioni */
+.btn-approva {
+    padding: 0.5rem 1rem;
+    background-color: #16a34a;
+    color: white;
+    border-radius: 0.375rem;
+    font-size: 0.875rem;
+    transition: background-color 0.2s;
+}
+
+.btn-approva:hover {
+    background-color: #15803d;
+}
+
+.btn-rifiuta {
+    padding: 0.5rem 1rem;
+    background-color: #dc2626;
+    color: white;
+    border-radius: 0.375rem;
+    font-size: 0.875rem;
+    transition: background-color 0.2s;
+}
+
+.btn-rifiuta:hover {
+    background-color: #b91c1c;
+}
+
+/* Vista dipendente - proprie richieste */
+.mia-richiesta {
+    padding: 1rem;
+    border: 1px solid;
+    border-radius: 0.5rem;
+}
+
+.mia-richiesta.approved {
+    background-color: #dcfce7;
+    border-color: #86efac;
+}
+
+.mia-richiesta.pending {
+    background-color: #fef3c7;
+    border-color: #fcd34d;
+}
+
+/*    RESPONSIVE */
+
+@media (max-width: 768px) {
+    .richiesta-card {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.75rem;
+    }
+    
+    .disponibilita-table {
+        font-size: 0.875rem;
+    }
+    
+    .disponibilita-table th,
+    .disponibilita-table td {
+        padding: 0.5rem;
+    }
+}

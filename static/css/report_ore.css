@@ -1,0 +1,158 @@
+/* Stili per la tabella del report ore */
+
+/* Tabella report */
+.report-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.report-table thead {
+    background-color: #f9fafb;
+    border-bottom: 2px solid #e5e7eb;
+}
+
+.report-table th {
+    padding: 1rem 1.5rem;
+    text-align: center;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #374151;
+}
+
+.report-table th:first-child {
+    text-align: left;
+}
+
+.report-table tbody tr {
+    transition: background-color 0.15s;
+}
+
+.report-table tbody tr:hover {
+    background-color: #f9fafb;
+}
+
+.report-table td {
+    padding: 1rem;
+    text-align: center;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.report-table td:first-child {
+    text-align: left;
+}
+
+/* Colonne ore */
+.ore-turni {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: #1f2937;
+}
+
+.ore-straordinari {
+    color: #16a34a;
+    font-weight: 600;
+}
+
+.ore-assenze {
+    color: #dc2626;
+    font-weight: 600;
+}
+
+.ore-totali {
+    font-size: 1.25rem;
+    font-weight: bold;
+    color: #2563eb;
+}
+
+/* Badge differenza */
+.badge-differenza {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+/* Breakdown giornaliero */
+.breakdown-row {
+    background-color: #f9fafb;
+}
+
+.breakdown-container {
+    background-color: white;
+    border-radius: 0.5rem;
+    padding: 1rem;
+    border: 1px solid #e5e7eb;
+}
+
+.breakdown-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 0.5rem;
+    text-align: center;
+}
+
+.breakdown-day {
+    padding: 0.5rem;
+    border-radius: 0.375rem;
+    background-color: #f9fafb;
+    border: 1px solid #e5e7eb;
+}
+
+.breakdown-day.in-ferie {
+    background-color: #fef3c7;
+}
+
+.breakdown-day-label {
+    font-weight: 600;
+    color: #374151;
+}
+
+.breakdown-day-date {
+    font-size: 0.75rem;
+    color: #6b7280;
+}
+
+.breakdown-day-hours {
+    color: #2563eb;
+    font-weight: bold;
+    font-size: 1.125rem;
+    margin-top: 0.5rem;
+}
+
+.breakdown-day-detail {
+    font-size: 0.75rem;
+    color: #6b7280;
+}
+
+/*    RESPONSIVE */
+
+@media (max-width: 1024px) {
+    .report-table {
+        font-size: 0.875rem;
+    }
+    
+    .report-table th,
+    .report-table td {
+        padding: 0.75rem 0.5rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .breakdown-grid {
+        grid-template-columns: repeat(4, 1fr);
+    }
+    
+    .report-table th,
+    .report-table td {
+        font-size: 0.75rem;
+        padding: 0.5rem 0.25rem;
+    }
+}
+
+@media (max-width: 640px) {
+    .breakdown-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}

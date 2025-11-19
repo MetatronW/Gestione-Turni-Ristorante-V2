@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard Turni{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/modal.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="flex items-center justify-between">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-800">
+                <i class="fas fa-calendar-week text-blue-600"></i>
+                Dashboard Turni
+            </h1>
+            <p class="text-gray-600 mt-1">
+                Settimana dal {{ lunedi|format_date }} al {{ domenica|format_date }}
+            </p>
+        </div>
+        
+        <!-- Navigazione Settimana -->
+        <div class="flex items-center space-x-3">
+            <a href="{{ url_for('dashboard.dashboard', data=lunedi_prec) }}" 
+               class="px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition">
+                <i class="fas fa-chevron-left"></i> Precedente
+            </a>
+            
+            <a href="{{ url_for('dashboard.dashboard') }}" 
+               class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">
+                <i class="fas fa-calendar-day"></i> Oggi
+            </a>
+            
+            <a href="{{ url_for('dashboard.dashboard', data=lunedi_succ) }}" 
+               class="px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition">
+                Successiva <i class="fas fa-chevron-right"></i>
+            </a>
+        </div>
+    </div>
+    
+    <!-- Griglia Turni -->
+    <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead class="bg-gray-50 border-b border-gray-200">
+                    <tr>
+                        <th class="px-6 py-4 text-left text-sm font-semibold text-gray-700 sticky left-0 bg-gray-50 z-10">
+                            Dipendente
+                        </th>
+                        {% for giorno in giorni %}
+                        <th class="px-4 py-4 text-center text-sm font-semibold text-gray-700 min-w-[140px]">
+                            <div>{% if giorno.weekday() == 0 %}Lunedì{% elif giorno.weekday() == 1 %}Martedì{% elif giorno.weekday() == 2 %}Mercoledì{% elif giorno.weekday() == 3 %}Giovedì{% elif giorno.weekday() == 4 %}Venerdì{% elif giorno.weekday() == 5 %}Sabato{% else %}Domenica{% endif %}</div>
+                            <div class="text-xs text-gray-500 font-normal">{{ giorno|format_date }}</div>
+                        </th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200">
+                    {% for dip in dipendenti %}
+                    <tr class="hover:bg-gray-50 transition">
+                        <!-- Colonna Dipendente -->
+                        <td class="px-6 py-4 sticky left-0 bg-white z-10 border-r border-gray-200">
+                            <div>
+                                <p class="font-semibold text-gray-900">{{ dip.nome }} {{ dip.cognome }}</p>
+                                <p class="text-xs text-gray-500">{{ dip.ruolo_lavoro }}</p>
+                            </div>
+                        </td>
+                        
+                        <!-- Celle Turni -->
+                        {% for giorno in giorni %}
+                        {% set data_str = giorno.strftime('%Y-%m-%d') %}
+                        {% set turni_giorno = turni_grid[dip.id_dipendente][data_str] %}
+                        {% set in_ferie = ferie_grid[dip.id_dipendente][data_str] %}
+                        {% set ore = ore_giornaliere[dip.id_dipendente][data_str] %}
+                        
+                        <td class="px-2 py-3 text-center turno-cell {% if is_admin %}cursor-pointer{% endif %}" 
+                            {% if is_admin %}onclick="openModalTurno({{ dip.id_dipendente }}, '{{ data_str }}', '{{ dip.nome }} {{ dip.cognome }}')"{% endif %}>
+                            
+                            {% if in_ferie %}
+                                <div class="bg-yellow-100 border border-yellow-300 rounded-lg p-2">
+                                    <i class="fas fa-umbrella-beach text-yellow-600"></i>
+                                    <p class="text-xs font-semibold text-yellow-800 mt-1">IN FERIE</p>
+                                </div>
+                            {% elif turni_giorno %}
+                                {% for turno in turni_giorno %}
+                                <span class="turno-badge fascia-{{ turno.fascia_oraria }}">
+                                    {{ turno.fascia_oraria }}
+                                </span>
+                                {% endfor %}
+                                <p class="text-xs font-semibold text-gray-700 mt-2">
+                                    <i class="fas fa-clock"></i> {{ ore }}h
+                                </p>
+                            {% else %}
+                                <div class="text-gray-400">
+                                    <i class="fas fa-minus"></i>
+                                    <p class="text-xs mt-1">Riposo</p>
+                                </div>
+                            {% endif %}
+                        </td>
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <!-- Legenda -->
+    <div class="bg-white rounded-lg shadow p-4">
+        <h3 class="text-sm font-semibold text-gray-700 mb-3">
+            <i class="fas fa-info-circle"></i> Legenda Fasce Orarie
+        </h3>
+        <div class="flex flex-wrap gap-4">
+            <div class="flex items-center">
+                <span class="turno-badge fascia-12-15">12-15</span>
+                <span class="ml-2 text-sm text-gray-600">Pranzo (3h)</span>
+            </div>
+            <div class="flex items-center">
+                <span class="turno-badge fascia-19-24">19-24</span>
+                <span class="ml-2 text-sm text-gray-600">Cena (5h)</span>
+            </div>
+            <div class="flex items-center">
+                <span class="turno-badge fascia-12-24">12-24</span>
+                <span class="ml-2 text-sm text-gray-600">Continuo (8h)</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Turno (solo admin) -->
+{% if is_admin %}
+<div id="modalTurno" class="hidden modal-overlay">
+    <div class="modal-container">
+        <div class="modal-header">
+            <h3 class="modal-title">
+                <i class="fas fa-edit text-blue-600"></i>
+                Gestisci Turno
+            </h3>
+            <p class="modal-subtitle" id="modalSubtitle"></p>
+        </div>
+        
+        <div class="modal-body">
+            <div id="modalContent">
+                <!-- Contenuto dinamico -->
+            </div>
+        </div>
+        
+        <div class="modal-footer">
+            <button onclick="closeModalTurno()" 
+                    class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition">
+                Chiudi
+            </button>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

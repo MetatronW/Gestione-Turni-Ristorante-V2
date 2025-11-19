@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+
+{% block title %}Gestione Dipendenti{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/modal.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <div class="flex items-center justify-between">
+        <h1 class="text-3xl font-bold text-gray-800">
+            <i class="fas fa-users text-blue-600"></i> Gestione Dipendenti
+        </h1>
+        <button onclick="openModalNuovo()" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+            <i class="fas fa-plus"></i> Nuovo Utente
+        </button>
+    </div>
+    
+    <!-- Amministratori -->
+    <div class="bg-white rounded-xl shadow p-6">
+        <h2 class="text-xl font-bold text-gray-800 mb-4">
+            <i class="fas fa-user-shield text-purple-600"></i> Amministratori
+        </h2>
+        <div class="space-y-2">
+            {% for admin in admins %}
+            <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                <div>
+                    <p class="font-semibold">{{ admin.nome }} {{ admin.cognome }}</p>
+                    <p class="text-sm text-gray-500">{{ admin.email }}</p>
+                </div>
+                <div class="flex space-x-2">
+                    <button onclick="openModalModifica({{ admin.id_user }})" class="px-3 py-1 bg-blue-100 text-blue-700 rounded text-sm">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    
+    <!-- Dipendenti -->
+    <div class="bg-white rounded-xl shadow p-6">
+        <h2 class="text-xl font-bold text-gray-800 mb-4">
+            <i class="fas fa-user-tie text-blue-600"></i> Dipendenti
+        </h2>
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-4 py-3 text-left text-sm font-semibold">Nome</th>
+                        <th class="px-4 py-3 text-left text-sm font-semibold">Ruolo</th>
+                        <th class="px-4 py-3 text-left text-sm font-semibold">Email</th>
+                        <th class="px-4 py-3 text-center text-sm font-semibold">Telefono</th>
+                        <th class="px-4 py-3 text-center text-sm font-semibold">Ore/Sett</th>
+                        <th class="px-4 py-3 text-center text-sm font-semibold">Stato</th>
+                        <th class="px-4 py-3 text-center text-sm font-semibold">Azioni</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y">
+                    {% for dip in dipendenti %}
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-4 py-3">{{ dip.nome }} {{ dip.cognome }}</td>
+                        <td class="px-4 py-3">{{ dip.ruolo_lavoro }}</td>
+                        <td class="px-4 py-3 text-sm text-gray-600">{{ dip.email }}</td>
+                        <td class="px-4 py-3 text-center text-sm text-gray-600">{{ dip.telefono or '-' }}</td>
+                        <td class="px-4 py-3 text-center font-semibold">{{ dip.ore_settimanali_contratto }}h</td>
+                        <td class="px-4 py-3 text-center">
+                            <span class="px-2 py-1 rounded text-xs {% if dip.attivo %}bg-green-100 text-green-800{% else %}bg-red-100 text-red-800{% endif %}">
+                                {{ 'Attivo' if dip.attivo else 'Disattivato' }}
+                            </span>
+                        </td>
+                        <td class="px-4 py-3 text-center">
+                            <button onclick="openModalModifica({{ dip.id_user }})" class="px-3 py-1 bg-blue-100 text-blue-700 rounded text-sm mr-2">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button onclick="confirmDelete({{ dip.id_user }}, '{{ dip.nome }} {{ dip.cognome }}')" class="px-3 py-1 bg-red-100 text-red-700 rounded text-sm">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Nuovo/Modifica -->
+<div id="modalUtente" class="hidden modal-overlay">
+    <div class="modal-container large">
+        <form method="POST" id="formUtente">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modalTitle">Nuovo Utente</h3>
+            </div>
+            <div class="modal-body space-y-4">
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Nome</label>
+                        <input type="text" name="nome" required class="w-full px-3 py-2 border rounded">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Cognome</label>
+                        <input type="text" name="cognome" required class="w-full px-3 py-2 border rounded">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">Email</label>
+                    <input type="email" name="email" required class="w-full px-3 py-2 border rounded">
+                </div>
+                <div id="passwordField">
+                    <label class="block text-sm font-medium mb-1">Password</label>
+                    <input type="password" name="password" class="w-full px-3 py-2 border rounded">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">Ruolo Sistema</label>
+                    <select name="ruolo_sistema" id="ruoloSistema" onchange="toggleDipendenteFields()" class="w-full px-3 py-2 border rounded">
+                        <option value="admin">Amministratore</option>
+                        <option value="dipendente">Dipendente</option>
+                    </select>
+                </div>
+                <div id="dipendenteFields" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Ruolo Lavoro</label>
+                        <select name="ruolo_lavoro" class="w-full px-3 py-2 border rounded">
+                            {% for ruolo in ruoli_lavoro %}
+                            <option value="{{ ruolo }}">{{ ruolo }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Telefono</label>
+                            <input type="tel" name="telefono" class="w-full px-3 py-2 border rounded">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Ore Contratto</label>
+                            <input type="number" name="ore_contratto" value="40" class="w-full px-3 py-2 border rounded">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" onclick="closeModal()" class="px-4 py-2 bg-gray-200 rounded">Annulla</button>
+                <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded">Salva</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/gestione_dipendenti.js') }}"></script>
+{% endblock %}

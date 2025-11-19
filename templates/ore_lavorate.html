@@ -1,0 +1,237 @@
+{% extends "base.html" %}
+
+{% block title %}Report Ore Lavorate{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/report_ore.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/modal.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="flex items-center justify-between">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-800">
+                <i class="fas fa-clock text-blue-600"></i>
+                Report Ore Lavorate
+            </h1>
+            <p class="text-gray-600 mt-1">
+                Settimana dal {{ lunedi|format_date }} al {{ domenica|format_date }}
+            </p>
+        </div>
+        
+        <!-- Navigazione -->
+        <div class="flex items-center space-x-3">
+            <a href="{{ url_for('dashboard.ore_lavorate', data=lunedi_prec) }}" 
+               class="px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition">
+                <i class="fas fa-chevron-left"></i> Precedente
+            </a>
+            
+            <a href="{{ url_for('dashboard.ore_lavorate') }}" 
+               class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">
+                <i class="fas fa-calendar-day"></i> Oggi
+            </a>
+            
+            <a href="{{ url_for('dashboard.ore_lavorate', data=lunedi_succ) }}" 
+               class="px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition">
+                Successiva <i class="fas fa-chevron-right"></i>
+            </a>
+        </div>
+    </div>
+    
+    <!-- Tabella Report -->
+    <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="report-table">
+                <thead>
+                    <tr>
+                        <th>Dipendente</th>
+                        <th>Turni</th>
+                        <th>Straord.</th>
+                        <th>Assenze</th>
+                        <th>Totale</th>
+                        <th>Contratto</th>
+                        <th>Differenza</th>
+                        {% if is_admin %}
+                        <th>Azioni</th>
+                        {% endif %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in report_ore %}
+                    {% set dip = item.dipendente %}
+                    {% set badge = item.differenza|badge_diff_ore %}
+                    
+                    <tr>
+                        <!-- Dipendente -->
+                        <td>
+                            <div>
+                                <p class="font-semibold text-gray-900">
+                                    {{ dip.nome }} {{ dip.cognome }}
+                                </p>
+                                <p class="text-xs text-gray-500">{{ dip.ruolo_lavoro }}</p>
+                            </div>
+                        </td>
+                        
+                        <!-- Ore Turni -->
+                        <td>
+                            <span class="ore-turni">{{ item.ore_turni }}h</span>
+                        </td>
+                        
+                        <!-- Straordinari -->
+                        <td>
+                            <span class="ore-straordinari">{{ item.ore_straordinari|format_ore }}</span>
+                        </td>
+                        
+                        <!-- Assenze -->
+                        <td>
+                            <span class="ore-assenze">{{ item.ore_assenze|format_ore }}</span>
+                        </td>
+                        
+                        <!-- Totale -->
+                        <td>
+                            <span class="ore-totali">{{ item.ore_totali }}h</span>
+                        </td>
+                        
+                        <!-- Contratto -->
+                        <td>
+                            <div>
+                                <span class="text-gray-900 font-semibold">{{ item.ore_contratto_effettivo }}h</span>
+                                {% if item.giorni_ferie > 0 %}
+                                <p class="text-xs text-yellow-600 mt-1">
+                                    <i class="fas fa-umbrella-beach"></i> {{ item.giorni_ferie }} gg ferie
+                                </p>
+                                {% endif %}
+                            </div>
+                        </td>
+                        
+                        <!-- Differenza -->
+                        <td>
+                            <span class="badge-differenza {{ badge.classe }}">
+                                {{ badge.icona }} {{ item.differenza|format_ore }}
+                            </span>
+                            <p class="text-xs text-gray-500 mt-1">{{ badge.testo }}</p>
+                        </td>
+                        
+                        <!-- Azioni (solo admin) -->
+                        {% if is_admin %}
+                        <td>
+                            <div class="flex justify-center space-x-2">
+                                <button onclick="openModalOreExtra({{ dip.id_dipendente }}, '{{ dip.nome }} {{ dip.cognome }}')" 
+                                        class="px-3 py-1 bg-blue-100 text-blue-700 rounded hover:bg-blue-200 transition text-sm">
+                                    <i class="fas fa-plus"></i> Ore
+                                </button>
+                                <button onclick="showDettaglio({{ loop.index0 }})" 
+                                        class="px-3 py-1 bg-gray-100 text-gray-700 rounded hover:bg-gray-200 transition text-sm">
+                                    <i class="fas fa-info-circle"></i>
+                                </button>
+                            </div>
+                        </td>
+                        {% endif %}
+                    </tr>
+                    
+                    <!-- Dettaglio Breakdown (collapsibile) -->
+                    <tr id="dettaglio-{{ loop.index0 }}" class="hidden breakdown-row">
+                        <td colspan="{% if is_admin %}8{% else %}7{% endif %}">
+                            <div class="breakdown-container">
+                                <h4 class="font-semibold text-gray-800 mb-3">
+                                    <i class="fas fa-chart-bar"></i> Breakdown Giornaliero
+                                </h4>
+                                <div class="breakdown-grid">
+                                    {% for giorno_dettaglio in item.dettaglio_giorni %}
+                                    <div class="breakdown-day {% if giorno_dettaglio.in_ferie %}in-ferie{% endif %}">
+                                        <p class="breakdown-day-label">
+                                            {% set wd = giorno_dettaglio.data.weekday() %}
+                                            {% if wd == 0 %}Lun{% elif wd == 1 %}Mar{% elif wd == 2 %}Mer{% elif wd == 3 %}Gio{% elif wd == 4 %}Ven{% elif wd == 5 %}Sab{% else %}Dom{% endif %}
+                                        </p>
+                                        <p class="breakdown-day-date">{{ giorno_dettaglio.data|format_date }}</p>
+                                        {% if giorno_dettaglio.in_ferie %}
+                                        <p class="text-yellow-600 font-semibold mt-2">
+                                            <i class="fas fa-umbrella-beach"></i> Ferie
+                                        </p>
+                                        {% else %}
+                                        <p class="breakdown-day-hours">{{ giorno_dettaglio.totale }}h</p>
+                                        <p class="breakdown-day-detail">Turni: {{ giorno_dettaglio.ore_turni }}h</p>
+                                        {% if giorno_dettaglio.ore_extra != 0 %}
+                                        <p class="breakdown-day-detail {% if giorno_dettaglio.ore_extra > 0 %}text-green-600{% else %}text-red-600{% endif %}">
+                                            Extra: {{ giorno_dettaglio.ore_extra|format_ore }}
+                                        </p>
+                                        {% endif %}
+                                        {% endif %}
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Aggiungi Ore Extra (solo admin) -->
+{% if is_admin %}
+<div id="modalOreExtra" class="hidden modal-overlay">
+    <div class="modal-container">
+        <form method="POST" id="formOreExtra">
+            <div class="modal-header">
+                <h3 class="modal-title">
+                    <i class="fas fa-plus-circle text-blue-600"></i>
+                    Aggiungi/Togli Ore
+                </h3>
+                <p class="modal-subtitle" id="modalOreExtraSubtitle"></p>
+            </div>
+            
+            <div class="modal-body space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Data</label>
+                    <input type="date" name="data_riferimento" required 
+                           class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Tipo</label>
+                    <select name="tipo" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                        <option value="straordinario">Straordinario (+)</option>
+                        <option value="assenza">Assenza (-)</option>
+                        <option value="recupero">Recupero</option>
+                    </select>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Ore</label>
+                    <input type="number" name="ore" step="0.5" required 
+                           class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                           placeholder="es: 2.5">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Motivo</label>
+                    <textarea name="motivo" required rows="3"
+                              class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                              placeholder="Descrivi il motivo..."></textarea>
+                </div>
+            </div>
+            
+            <div class="modal-footer">
+                <button type="button" onclick="closeModalOreExtra()" 
+                        class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition">
+                    Annulla
+                </button>
+                <button type="submit" 
+                        class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">
+                    <i class="fas fa-save"></i> Salva
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/ore_lavorate.js') }}"></script>
+{% endblock %}

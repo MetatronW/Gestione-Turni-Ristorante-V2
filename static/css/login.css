@@ -1,0 +1,165 @@
+/* Stili per le pagine di login e primo accesso */
+
+/* Gradiente sfondo login */
+.login-background {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+}
+
+/* Container form login */
+.login-container {
+    background-color: white;
+    padding: 2rem;
+    border-radius: 1rem;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+    width: 100%;
+    max-width: 28rem;
+}
+
+/* Icona brand */
+.login-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 4rem;
+    height: 4rem;
+    background-color: #2563eb;
+    border-radius: 9999px;
+    margin-bottom: 1rem;
+}
+
+.login-icon i {
+    color: white;
+    font-size: 1.5rem;
+}
+
+/* Titolo */
+.login-title {
+    font-size: 1.875rem;
+    font-weight: bold;
+    color: #1f2937;
+}
+
+.login-subtitle {
+    color: #6b7280;
+    margin-top: 0.5rem;
+}
+
+/* Form fields */
+.login-input {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border: 1px solid #d1d5db;
+    border-radius: 0.5rem;
+    transition: all 0.2s;
+}
+
+.login-input:focus {
+    outline: none;
+    ring: 2px;
+    ring-color: #3b82f6;
+    border-color: transparent;
+}
+
+/* Submit button */
+.login-button {
+    width: 100%;
+    background-color: #2563eb;
+    color: white;
+    padding: 0.75rem;
+    border-radius: 0.5rem;
+    font-weight: 600;
+    transition: all 0.2s;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+}
+
+.login-button:hover {
+    background-color: #1d4ed8;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+}
+
+/* Info box credenziali test */
+.login-info-box {
+    margin-top: 2rem;
+    padding: 1rem;
+    background-color: #f9fafb;
+    border-radius: 0.5rem;
+    border: 1px solid #e5e7eb;
+}
+
+.login-info-box p {
+    font-size: 0.75rem;
+    color: #4b5563;
+}
+
+.login-info-box strong {
+    color: #1f2937;
+}
+
+/*    PRIMO ACCESSO - Stili specifici */
+
+/* Background giallo primo accesso */
+.primo-accesso-background {
+    background: linear-gradient(135deg, #fef3c7 0%, #fed7aa 100%);
+}
+
+/* Icona warning */
+.warning-icon {
+    background-color: #eab308;
+}
+
+.warning-icon i {
+    color: white;
+}
+
+/* Button warning */
+.warning-button {
+    background-color: #eab308;
+}
+
+.warning-button:hover {
+    background-color: #ca8a04;
+}
+
+/* Info box importante */
+.important-box {
+    margin-top: 1.5rem;
+    padding: 1rem;
+    background-color: #dbeafe;
+    border-radius: 0.5rem;
+    border: 1px solid #93c5fd;
+}
+
+.important-box p {
+    font-size: 0.75rem;
+    color: #1e40af;
+}
+
+.important-box i {
+    color: #2563eb;
+}
+
+/*    RESPONSIVE */
+
+@media (max-width: 640px) {
+    .login-container {
+        padding: 1.5rem;
+        margin: 1rem;
+    }
+    
+    .login-title {
+        font-size: 1.5rem;
+    }
+    
+    .login-icon {
+        width: 3rem;
+        height: 3rem;
+    }
+    
+    .login-icon i {
+        font-size: 1.25rem;
+    }
+}

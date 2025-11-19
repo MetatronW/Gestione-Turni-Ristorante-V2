@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Gestione Turni Ristorante{% endblock %}</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- CSS Base -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+    
+    <!-- CSS Specifici -->
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="bg-gray-50">
+    {% if session.user_id %}
+    <!-- Layout con sidebar (utenti loggati) -->
+    <div class="flex h-screen overflow-hidden">
+        <!-- Sidebar -->
+        <aside class="w-64 bg-white border-r border-gray-200 flex flex-col">
+            <!-- Logo/Brand -->
+            <div class="p-6 border-b border-gray-200">
+                <h1 class="text-2xl font-bold text-gray-800">
+                    <i class="fas fa-utensils text-blue-600"></i>
+                    Ristorante
+                </h1>
+                <p class="text-sm text-gray-500 mt-1">Gestione Turni</p>
+            </div>
+            
+            <!-- Navigation -->
+            <nav class="flex-1 p-4 overflow-y-auto">
+                <ul class="space-y-2">
+                    <li>
+                        <a href="{{ url_for('dashboard.dashboard') }}" 
+                           class="nav-link {% if request.endpoint == 'dashboard.dashboard' %}active{% endif %}">
+                            <i class="fas fa-calendar-week"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    
+                    <li>
+                        <a href="{{ url_for('dashboard.ore_lavorate') }}" 
+                           class="nav-link {% if request.endpoint == 'dashboard.ore_lavorate' %}active{% endif %}">
+                            <i class="fas fa-clock"></i>
+                            <span>Report Ore</span>
+                        </a>
+                    </li>
+                    
+                    {% if session.ruolo_sistema == 'admin' %}
+                    <li>
+                        <a href="{{ url_for('turni.inserisci_turni') }}" 
+                           class="nav-link {% if request.endpoint == 'turni.inserisci_turni' %}active{% endif %}">
+                            <i class="fas fa-plus-circle"></i>
+                            <span>Inserisci Turni</span>
+                        </a>
+                    </li>
+                    
+                    <li>
+                        <a href="{{ url_for('dipendenti.lista_dipendenti') }}" 
+                           class="nav-link {% if request.endpoint == 'dipendenti.lista_dipendenti' %}active{% endif %}">
+                            <i class="fas fa-users"></i>
+                            <span>Dipendenti</span>
+                        </a>
+                    </li>
+                    {% endif %}
+                    
+                    <li>
+                        <a href="{{ url_for('disponibilita.gestione_disponibilita') }}" 
+                           class="nav-link {% if request.endpoint == 'disponibilita.gestione_disponibilita' %}active{% endif %}">
+                            <i class="fas fa-umbrella-beach"></i>
+                            <span>Ferie/Permessi</span>
+                        </a>
+                    </li>
+                    
+                    <li>
+                        <a href="{{ url_for('avvisi.bacheca_avvisi') }}" 
+                           class="nav-link {% if request.endpoint == 'avvisi.bacheca_avvisi' %}active{% endif %}">
+                            <i class="fas fa-bullhorn"></i>
+                            <span>Avvisi</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+            
+            <!-- User info + Logout -->
+            <div class="p-4 border-t border-gray-200">
+                <div class="flex items-center mb-3">
+                    <div class="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center text-white font-semibold">
+                        {{ session.nome[0] }}{{ session.cognome[0] }}
+                    </div>
+                    <div class="ml-3 flex-1 min-w-0">
+                        <p class="text-sm font-medium text-gray-900 truncate">
+                            {{ session.nome }} {{ session.cognome }}
+                        </p>
+                        <p class="text-xs text-gray-500">
+                            {{ 'Admin' if session.ruolo_sistema == 'admin' else session.ruolo_lavoro }}
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="space-y-2">
+                    <a href="{{ url_for('profilo.profilo') }}" 
+                       class="flex items-center px-3 py-2 text-sm text-gray-700 rounded hover:bg-gray-100">
+                        <i class="fas fa-user-circle w-4"></i>
+                        <span class="ml-2">Profilo</span>
+                    </a>
+                    
+                    <a href="{{ url_for('auth.logout') }}" 
+                       class="flex items-center px-3 py-2 text-sm text-red-600 rounded hover:bg-red-50">
+                        <i class="fas fa-sign-out-alt w-4"></i>
+                        <span class="ml-2">Logout</span>
+                    </a>
+                </div>
+            </div>
+        </aside>
+        
+        <!-- Main content -->
+        <main class="flex-1 overflow-y-auto">
+            <!-- Flash messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                <div class="p-4 space-y-2">
+                    {% for category, message in messages %}
+                    <div class="flash-message p-4 rounded-lg border {% if category == 'success' %}bg-green-50 border-green-200 text-green-800{% elif category == 'danger' %}bg-red-50 border-red-200 text-red-800{% elif category == 'warning' %}bg-yellow-50 border-yellow-200 text-yellow-800{% else %}bg-blue-50 border-blue-200 text-blue-800{% endif %}">
+                        <div class="flex items-center">
+                            <i class="fas {% if category == 'success' %}fa-check-circle{% elif category == 'danger' %}fa-exclamation-circle{% elif category == 'warning' %}fa-exclamation-triangle{% else %}fa-info-circle{% endif %} mr-2"></i>
+                            <span>{{ message }}</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            {% endwith %}
+            
+            <!-- Page content -->
+            <div class="p-6">
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+    </div>
+    {% else %}
+    <!-- Layout per pagine pubbliche (login) -->
+    <main>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <div class="fixed top-4 right-4 z-50 space-y-2">
+                {% for category, message in messages %}
+                <div class="flash-message p-4 rounded-lg shadow-lg border {% if category == 'success' %}bg-green-50 border-green-200 text-green-800{% elif category == 'danger' %}bg-red-50 border-red-200 text-red-800{% elif category == 'warning' %}bg-yellow-50 border-yellow-200 text-yellow-800{% else %}bg-blue-50 border-blue-200 text-blue-800{% endif %}">
+                    {{ message }}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        {% endwith %}
+        
+        {% block public_content %}{% endblock %}
+    </main>
+    {% endif %}
+    
+    <!-- Scripts -->
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

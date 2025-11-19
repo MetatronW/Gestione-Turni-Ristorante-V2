@@ -1,0 +1,77 @@
+/* Stili per la griglia settimanale dei turni */
+
+/* Celle turni */
+.turno-cell {
+    min-height: 80px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.turno-cell:hover {
+    background-color: #f3f4f6;
+    transform: scale(1.02);
+}
+
+/* Badge fasce orarie */
+.turno-badge {
+    font-size: 0.75rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.25rem;
+    display: inline-block;
+    margin: 0.125rem;
+}
+
+/* Colori fasce */
+.fascia-12-15 {
+    background-color: #dbeafe;
+    color: #1e40af;
+}
+
+.fascia-19-24 {
+    background-color: #fef3c7;
+    color: #92400e;
+}
+
+.fascia-12-24 {
+    background-color: #dcfce7;
+    color: #166534;
+}
+
+/* Griglia responsive */
+.dashboard-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.dashboard-table thead th {
+    position: sticky;
+    top: 0;
+    background-color: #f9fafb;
+    z-index: 5;
+}
+
+.dashboard-table tbody tr:hover {
+    background-color: #f9fafb;
+}
+
+/* Colonna dipendente sticky */
+.dipendente-col {
+    position: sticky;
+    left: 0;
+    background-color: white;
+    z-index: 10;
+    border-right: 1px solid #e5e7eb;
+}
+
+/*    RESPONSIVE */
+
+@media (max-width: 768px) {
+    .turno-cell {
+        min-height: 60px;
+    }
+    
+    .turno-badge {
+        font-size: 0.65rem;
+        padding: 0.125rem 0.375rem;
+    }
+}

@@ -1,0 +1,7 @@
+# Dipendenze
+venv/
+__pycache__/
+# Database
+*.sqlite
+# Marker
+.db_initialized

@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Primo Accesso - Cambia Password{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">
+{% endblock %}
+
+{% block public_content %}
+<div class="login-background primo-accesso-background">
+    <div class="login-container">
+        <!-- Warning Icon -->
+        <div class="text-center mb-6">
+            <div class="login-icon warning-icon">
+                <i class="fas fa-exclamation-triangle text-2xl"></i>
+            </div>
+            <h1 class="text-2xl font-bold text-gray-800">Primo Accesso</h1>
+            <p class="text-gray-600 mt-2">Per motivi di sicurezza, devi cambiare la tua password</p>
+        </div>
+        
+        <!-- Form Cambio Password -->
+        <form method="POST" action="{{ url_for('auth.primo_accesso') }}" class="space-y-6">
+            <!-- Nuova Password -->
+            <div>
+                <label for="nuova_password" class="block text-sm font-medium text-gray-700 mb-2">
+                    <i class="fas fa-key mr-1"></i> Nuova Password
+                </label>
+                <input type="password" 
+                       id="nuova_password" 
+                       name="nuova_password" 
+                       required 
+                       autofocus
+                       minlength="6"
+                       class="login-input"
+                       placeholder="Minimo 6 caratteri">
+                <p class="text-xs text-gray-500 mt-1">
+                    <i class="fas fa-info-circle"></i> Scegli una password sicura (minimo 6 caratteri)
+                </p>
+            </div>
+            
+            <!-- Conferma Password -->
+            <div>
+                <label for="conferma_password" class="block text-sm font-medium text-gray-700 mb-2">
+                    <i class="fas fa-check-circle mr-1"></i> Conferma Password
+                </label>
+                <input type="password" 
+                       id="conferma_password" 
+                       name="conferma_password" 
+                       required
+                       minlength="6"
+                       class="login-input"
+                       placeholder="Ripeti la password">
+            </div>
+            
+            <!-- Submit -->
+            <button type="submit" class="login-button warning-button">
+                <i class="fas fa-shield-alt mr-2"></i> Cambia Password
+            </button>
+        </form>
+        
+        <!-- Info -->
+        <div class="important-box">
+            <p class="text-xs text-blue-800">
+                <i class="fas fa-lock text-blue-600"></i>
+                <strong>Importante:</strong> Non potrai accedere al sistema finché non cambi la password.
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/primo_accesso.js') }}"></script>
+{% endblock %}
